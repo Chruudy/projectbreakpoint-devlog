@@ -1,0 +1,17 @@
+{
+  "name": "projectbreakpoint-devlog",
+  "private": true,
+  "type": "module",
+  "description": "Devlog for ProjectBreakpoint: features, updates and roadmap for friends.",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "serve": "node serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "marked": "18.4.2"
+  }
+}
