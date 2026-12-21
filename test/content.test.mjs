@@ -1,14 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ContentError, parseFrontMatter, parsePicture, sortUpdates, splitSections, toUpdate } from '../lib/content.mjs';
+import { ContentError, parseFrontMatter, parsePicture, sortUpdates, toUpdate } from '../lib/content.mjs';
 
 const update = (front, body = 'Body text.') => `---\n${front}\n---\n${body}\n`;
 
 describe('parseFrontMatter', () => {
   it('reads plain values and the body', () => {
-    const { data, body } = parseFrontMatter(update('title: Day and night\nsummary: The sun now sets.', 'Hello.'));
+    const { data, body } = parseFrontMatter(update('title: Day and night', 'Hello.'));
     assert.equal(data.title, 'Day and night');
-    assert.equal(data.summary, 'The sun now sets.');
     assert.equal(body.trim(), 'Hello.');
   });
 
@@ -59,56 +58,62 @@ describe('parsePicture', () => {
 });
 
 describe('toUpdate', () => {
-  const good = update('title: Day and night\ndate: 2026-12-21\nsummary: The sun sets.\npictures:\n  - a.jpg | A');
+  const good = update('title: Day and night\ndate: 2026-12-21\npictures:\n  - a.jpg | A', 'The sun sets.');
 
   it('builds an update from a file', () => {
     const u = toUpdate('2026-12-21-day-and-night.md', good);
     assert.equal(u.id, '2026-12-21-day-and-night');
     assert.equal(u.title, 'Day and night');
     assert.equal(u.date, '2026-12-21');
-    assert.equal(u.summary, 'The sun sets.');
     assert.deepEqual(u.pictures, [{ file: 'a.jpg', caption: 'A' }]);
-    assert.equal(u.body.trim(), 'Body text.');
+    assert.equal(u.text, 'The sun sets.');
   });
 
   it('accepts a time after the date', () => {
-    const u = toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21 18:30\nsummary: S'));
+    const u = toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21 18:30'));
     assert.equal(u.date, '2026-12-21 18:30');
   });
 
   it('has no pictures when none are listed', () => {
-    const u = toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21\nsummary: S'));
+    const u = toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21'));
     assert.deepEqual(u.pictures, []);
   });
 
-  for (const missing of ['title', 'date', 'summary']) {
+  for (const missing of ['title', 'date']) {
     it(`refuses an update without ${missing}`, () => {
-      const fields = { title: 'X', date: '2026-12-21', summary: 'S' };
-      delete fields[/** @type {'title'|'date'|'summary'} */ (missing)];
-      const front = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n');
+      const front = missing === 'title' ? 'date: 2026-12-21' : 'title: X';
       assert.throws(() => toUpdate('2026-12-21-x.md', update(front)), ContentError);
     });
   }
 
+  it('refuses an update without text', () => {
+    assert.throws(() => toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21', '  ')), ContentError);
+  });
+
+  it('refuses a link that is not a full address, because Discord shows the same text', () => {
+    assert.throws(() => toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21', 'See [this](other.html).')), ContentError);
+    assert.doesNotThrow(() => toUpdate('2026-12-21-x.md', update('title: X\ndate: 2026-12-21', 'See [this](https://example.com).')));
+  });
+
   it('refuses a date that is not YYYY-MM-DD', () => {
-    assert.throws(() => toUpdate('2026-12-21-x.md', update('title: X\ndate: 21 Dec\nsummary: S')), ContentError);
+    assert.throws(() => toUpdate('2026-12-21-x.md', update('title: X\ndate: 21 Dec')), ContentError);
   });
 
   it('refuses a file name that does not start with the date', () => {
-    assert.throws(() => toUpdate('2026-12-20-x.md', update('title: X\ndate: 2026-12-21\nsummary: S')), ContentError);
+    assert.throws(() => toUpdate('2026-12-20-x.md', update('title: X\ndate: 2026-12-21')), ContentError);
   });
 
   it('refuses a file name that is not a lowercase slug', () => {
-    assert.throws(() => toUpdate('2026-12-21-Day And Night.md', update('title: X\ndate: 2026-12-21\nsummary: S')), ContentError);
+    assert.throws(() => toUpdate('2026-12-21-Day And Night.md', update('title: X\ndate: 2026-12-21')), ContentError);
   });
 
   it('names the file in its error', () => {
-    assert.throws(() => toUpdate('2026-12-21-x.md', update('date: 2026-12-21\nsummary: S')), /2026-12-21-x\.md/);
+    assert.throws(() => toUpdate('2026-12-21-x.md', update('date: 2026-12-21')), /2026-12-21-x\.md/);
   });
 });
 
 describe('sortUpdates', () => {
-  const u = (id, date) => ({ id, date, title: id, summary: '', pictures: [], body: '' });
+  const u = (id, date) => ({ id, date, title: id, text: 'x', pictures: [] });
 
   it('puts the newest first and does not change the input', () => {
     const input = [u('2026-12-19-a', '2026-12-19'), u('2026-12-21-b', '2026-12-21'), u('2026-12-20-c', '2026-12-20')];
@@ -120,25 +125,5 @@ describe('sortUpdates', () => {
   it('uses the time to order two updates on the same day', () => {
     const sorted = sortUpdates([u('2026-12-21-z', '2026-12-21 09:00'), u('2026-12-21-a', '2026-12-21 18:00')]);
     assert.deepEqual(sorted.map((x) => x.id), ['2026-12-21-a', '2026-12-21-z']);
-  });
-});
-
-describe('splitSections', () => {
-  it('splits on second-level headings and reads tags', () => {
-    const { intro, sections } = splitSections('Intro line.\n\n## The city [now]\nPalm trees.\n\n## Heists [planned]\nSoon.\n');
-    assert.equal(intro.trim(), 'Intro line.');
-    assert.deepEqual(sections.map((s) => [s.title, s.tag]), [['The city', 'now'], ['Heists', 'planned']]);
-    assert.equal(sections[0].body.trim(), 'Palm trees.');
-  });
-
-  it('gives an empty tag when there is none', () => {
-    const { sections } = splitSections('## Plain\nText');
-    assert.equal(sections[0].tag, '');
-  });
-
-  it('does not split on third-level headings', () => {
-    const { sections } = splitSections('## One\n### Sub\nText');
-    assert.equal(sections.length, 1);
-    assert.match(sections[0].body, /### Sub/);
   });
 });

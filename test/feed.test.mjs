@@ -2,13 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { pageUrl, toFeed } from '../lib/feed.mjs';
 
-const site = { name: 'ProjectBreakpoint', tagline: 't', baseUrl: 'https://example.github.io/devlog/', heroPicture: 'h.jpg', heroCaption: '' };
-const u = (id, date, pictures = []) => ({ id, date, title: `T ${id}`, summary: `S ${id}`, pictures, body: '' });
+const site = { name: 'ProjectBreakpoint', tagline: 't', baseUrl: 'https://example.github.io/devlog/' };
+const u = (id, date, pictures = []) => ({ id, date, title: `T ${id}`, text: `Text of ${id}.`, pictures });
 
 describe('pageUrl', () => {
   it('joins with or without a trailing slash', () => {
-    assert.equal(pageUrl('https://x.io/d/', 'updates/a.html'), 'https://x.io/d/updates/a.html');
-    assert.equal(pageUrl('https://x.io/d', 'updates/a.html'), 'https://x.io/d/updates/a.html');
+    assert.equal(pageUrl('https://x.io/d/', 'pictures/a.jpg'), 'https://x.io/d/pictures/a.jpg');
+    assert.equal(pageUrl('https://x.io/d', 'pictures/a.jpg'), 'https://x.io/d/pictures/a.jpg');
   });
 });
 
@@ -25,17 +25,15 @@ describe('toFeed', () => {
     assert.deepEqual(feed.updates.map((x) => x.id), ['2026-12-21-b', '2026-12-19-a']);
   });
 
-  it('gives absolute addresses for the page and the first picture', () => {
+  it('links each update to its place on the page, and gives the first picture in full', () => {
     const [newest, oldest] = feed.updates;
-    assert.equal(newest.url, 'https://example.github.io/devlog/updates/2026-12-21-b.html');
+    assert.equal(newest.url, 'https://example.github.io/devlog/#2026-12-21-b');
     assert.equal(newest.image, 'https://example.github.io/devlog/pictures/night.jpg');
     assert.equal(oldest.image, null);
   });
 
-  it('carries title, date and summary', () => {
-    assert.deepEqual(
-      { title: feed.updates[1].title, date: feed.updates[1].date, summary: feed.updates[1].summary },
-      { title: 'T 2026-12-19-a', date: '2026-12-19', summary: 'S 2026-12-19-a' },
-    );
+  it('carries the title, date and text', () => {
+    const oldest = feed.updates[1];
+    assert.deepEqual({ title: oldest.title, date: oldest.date, text: oldest.text }, { title: 'T 2026-12-19-a', date: '2026-12-19', text: 'Text of 2026-12-19-a.' });
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, firstImage, firstParagraph, formatDate, relink } from '../lib/render.mjs';
+import { escapeHtml, formatDate, renderPage } from '../lib/render.mjs';
 
 describe('escapeHtml', () => {
   it('escapes the five special characters', () => {
@@ -8,41 +8,36 @@ describe('escapeHtml', () => {
   });
 });
 
-describe('relink', () => {
-  it('prefixes relative links and pictures', () => {
-    const html = '<a href="roadmap.html">R</a><img src="pictures/a.jpg">';
-    assert.equal(relink(html, '../'), '<a href="../roadmap.html">R</a><img src="../pictures/a.jpg">');
-  });
-
-  it('leaves absolute, anchor and mail links alone', () => {
-    const html = '<a href="https://x.io">X</a><a href="#top">T</a><a href="mailto:a@b.c">M</a><a href="/root">R</a>';
-    assert.equal(relink(html, '../'), html);
-  });
-
-  it('does nothing with an empty prefix', () => {
-    assert.equal(relink('<a href="a.html">A</a>', ''), '<a href="a.html">A</a>');
-  });
-});
-
-describe('firstParagraph and firstImage', () => {
-  const html = '<p><img src="pictures/a.jpg" alt="A"></p><p>First <strong>words</strong>.</p><p>Second.</p>';
-
-  it('takes the first paragraph with text, as plain text', () => {
-    assert.equal(firstParagraph(html), 'First words.');
-  });
-
-  it('takes the first picture', () => {
-    assert.deepEqual(firstImage(html), { src: 'pictures/a.jpg', alt: 'A' });
-  });
-
-  it('gives null when there is no picture', () => {
-    assert.equal(firstImage('<p>None</p>'), null);
-  });
-});
-
 describe('formatDate', () => {
   it('writes the day in words and ignores the time', () => {
     assert.equal(formatDate('2026-12-21'), '21 December 2026');
     assert.equal(formatDate('2026-12-01 18:30'), '1 December 2026');
+  });
+});
+
+describe('renderPage', () => {
+  const site = { name: 'Fixture <game>', tagline: 'Tag', baseUrl: 'https://x.io/d/' };
+  const updates = [
+    { id: '2026-12-21-b', date: '2026-12-21', title: 'Newer', text: 'Second **thing**.', pictures: [{ file: 'b.jpg', caption: 'B "cap"' }] },
+    { id: '2026-12-20-a', date: '2026-12-20', title: 'Older', text: 'First thing.', pictures: [] },
+  ];
+  const html = renderPage({ site, updates });
+
+  it('shows every update, newest first, each with its own anchor', () => {
+    assert.ok(html.indexOf('id="2026-12-21-b"') < html.indexOf('id="2026-12-20-a"'));
+  });
+
+  it('renders the text as markdown and escapes names and captions', () => {
+    assert.match(html, /Second <strong>thing<\/strong>\./);
+    assert.match(html, /Fixture &lt;game&gt;/);
+    assert.match(html, /alt="B &quot;cap&quot;"/);
+  });
+
+  it('uses the newest picture for link previews', () => {
+    assert.match(html, /<meta property="og:image" content="https:\/\/x\.io\/d\/pictures\/b\.jpg">/);
+  });
+
+  it('keeps search engines away', () => {
+    assert.match(html, /<meta name="robots" content="noindex/);
   });
 });
