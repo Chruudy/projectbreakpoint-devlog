@@ -1,6 +1,6 @@
 # ProjectBreakpoint devlog
 
-One page with short updates on the game, newest first.
+One page with short updates on the game. `assets/radio.js` turns it into a radio: every update is a station on the dial, and the plan and the tester form open from the buttons on top. Without scripts it is a plain list, newest first.
 It's published at <https://chruudy.github.io/projectbreakpoint-devlog/> on every push to `main`.
 The Discord bot reads `updates.json` from the site and posts each new update.
 

@@ -45,7 +45,7 @@ describe('build of a small devlog', () => {
     const root = await makeFixture();
     const out = join(root, '_site');
     await build(root, out);
-    assert.deepEqual((await walk(out)).sort(), ['.nojekyll', 'assets/style.css', 'index.html', 'pictures/shot.jpg', 'updates.json']);
+    assert.deepEqual((await walk(out)).sort(), ['.nojekyll', 'assets/radio.js', 'assets/style.css', 'index.html', 'pictures/shot.jpg', 'updates.json']);
     await rm(root, { recursive: true, force: true });
   });
 

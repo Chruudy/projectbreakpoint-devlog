@@ -43,6 +43,13 @@ describe('renderPage', () => {
     assert.match(html, /<meta property="og:image" content="https:\/\/x\.io\/d\/pictures\/b\.jpg">/);
   });
 
+  it('has a way in to every part it holds, and none to a part it lacks', () => {
+    assert.match(html, /<a href="#updates">/);
+    assert.doesNotMatch(html, /href="#(roadmap|test)"/);
+    const full = renderPage({ site: { ...site, signupUrl: 'https://x.io/f' }, updates }, { title: 'T', intro: 'I', stops: Array.from({ length: 7 }, () => ({ name: 'N', state: /** @type {const} */ ('now'), text: 'X' })) });
+    for (const part of ['updates', 'roadmap', 'test']) assert.ok(full.includes(`href="#${part}"`) && full.includes(`id="${part}"`), part);
+  });
+
   it('keeps search engines away', () => {
     assert.match(html, /<meta name="robots" content="noindex/);
   });

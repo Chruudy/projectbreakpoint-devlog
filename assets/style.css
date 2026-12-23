@@ -299,3 +299,80 @@ figcaption {
 .signup button { height: 46px; border: 0; border-radius: 8px; background: var(--pink); color: #1a0618; font: inherit; font-weight: 800; cursor: pointer; }
 .signup :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .signup .trap { display: none; }
+
+/* The ways in, on the title. */
+.rooms { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.rooms a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 6px; background: rgba(11, 8, 32, 0.6); color: #fff; font: 400 20px/1 var(--tall); letter-spacing: 0.02em; text-decoration: none; }
+.rooms a:hover { border-color: #fff; }
+.rooms .on { border-color: var(--pink); box-shadow: 0 0 18px var(--pink); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--state); }
+.dots .is-later { background: none; border: 1px solid var(--state); }
+.badge { padding: 4px 8px; border-radius: 4px; background: var(--pink); color: #1a0618; font: 800 13px/1 system-ui, sans-serif; }
+
+/* From here on: the page as a radio, once assets/radio.js runs. */
+.live body, .live .title { width: min(100% - 32px, 1040px); }
+.live .title { padding: clamp(20px, 3vw, 32px) 0 clamp(56px, 6vw, 70px); }
+.live h1 { font-size: clamp(42px, 6vw, 66px); }
+.live .top .kicker { display: none; }
+.live main > section { display: none; border: 0; padding: 22px 0 0; }
+.live main > .open { display: block; }
+.live .update { display: none; padding: 16px 0 0; border: 0; scroll-margin-top: 120px; }
+.live .update.on { display: grid; gap: 18px; }
+.live .shots { position: relative; order: -1; display: block; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #06040f; box-shadow: 0 0 0 8px #171038, 0 0 40px rgba(255, 79, 216, 0.25); }
+.live .shots figure { display: none; height: 100%; }
+.live .shots .on { display: block; }
+.live .shots img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; }
+.live .shots:has(.next-shot) { cursor: pointer; }
+/* The lines of an old television. */
+.live .shots::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px); pointer-events: none; }
+.live figcaption { position: absolute; left: 0; bottom: 0; max-width: 78%; margin: 0; padding: 6px 14px; border-top-right-radius: 10px; background: rgba(6, 4, 15, 0.82); color: #fff; }
+.next-shot { position: absolute; right: 12px; bottom: 12px; z-index: 1; padding: 8px 12px; border: 0; border-radius: 6px; background: var(--cyan); color: #04141a; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; }
+.card { background: linear-gradient(#1b0d47, #7a2270 55%, #f06a6a 100%) !important; }
+.card b { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 400 clamp(30px, 6vw, 58px)/1.05 var(--tall); text-shadow: 0 0 6px var(--pink), 0 0 30px var(--pink); }
+.noise { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; image-rendering: pixelated; pointer-events: none; }
+.live .words { min-width: 0; }
+.live .track span { display: none; }
+
+.dial { display: flex; align-items: center; gap: 12px; }
+.step { flex: none; width: 48px; height: 64px; border: 1px solid var(--line); border-radius: 10px; background: #171038; color: #fff; font: 400 34px/1 var(--tall); cursor: pointer; }
+.step:disabled { opacity: 0.35; cursor: default; }
+.band { --needle: 30px; position: relative; flex: 1; min-width: 0; height: 84px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(#1c1344, #120c30); }
+.ticks { position: absolute; inset: 0 calc(var(--needle) / 2 + 4px); }
+.ticks i { position: absolute; top: 14px; width: 3px; height: 26px; margin-left: -1.5px; border-radius: 2px; background: #6a5fb0; }
+.ticks .new { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.ticks .on { background: #fff; }
+.ticks span { position: absolute; bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 700; transform: translateX(-50%); }
+.band input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0 4px; width: calc(100% - 8px); height: 100%; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; }
+.band input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--needle); height: 82px; border: 0; background: linear-gradient(90deg, transparent 13px, var(--pink) 13px 17px, transparent 17px); filter: drop-shadow(0 0 6px var(--pink)); }
+.band input::-moz-range-thumb { width: var(--needle); height: 82px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 13px, var(--pink) 13px 17px, transparent 17px); }
+.band input::-webkit-slider-runnable-track { height: 82px; }
+.band input:focus-visible, .step:focus-visible, .play:focus-visible, .next-shot:focus-visible, .rooms a:focus-visible, .numbers button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
+
+.play { display: inline-flex; align-items: center; gap: 16px; margin-top: 22px; padding: 6px 12px 6px 0; border: 0; background: none; color: var(--text); font: 400 22px/1 var(--tall); cursor: pointer; }
+.play:hover { color: var(--pink); }
+.play .tape { width: 104px; }
+.live:not(.playing) .t-spin { animation-play-state: paused; }
+
+.numbers { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.numbers button { width: 40px; height: 40px; padding: 0; background: none; color: var(--text); line-height: 1; cursor: pointer; }
+.numbers .on { background: var(--state); color: #12092b; }
+.live .m-pin { cursor: pointer; }
+.live .m-pin.on circle { fill: var(--state); }
+.live .m-pin.on > text:not(.m-name) { fill: #12092b; }
+.live .m-pin.on .m-check { stroke: #12092b; }
+.live .stops { display: block; margin: 0; }
+.live .stops li { display: none; }
+.live .stops .on { display: block; }
+.live .stops .stop { display: none; }
+.live .stops h3 { font: 400 30px/1.15 var(--tall); }
+.live .stops .state { display: block; margin: 6px 0; font: 700 15px/1.4 system-ui, sans-serif; }
+.live .stops p { font-size: 17px; }
+
+@media (min-width: 860px) {
+  .live .update.on { grid-template-columns: 1.75fr 1fr; gap: 34px; align-items: start; }
+  .live main > .roadmap.open { display: grid; grid-template-columns: 1.75fr 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 34px; }
+  .live .roadmap .map { grid-column: 1; grid-row: 1 / 5; }
+  .live .roadmap > :not(.map) { grid-column: 2; }
+}
+@media (max-width: 600px) { .ticks span { font-size: 12px; } }
