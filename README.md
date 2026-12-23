@@ -45,6 +45,10 @@ This repo is public. It holds text and screenshots only, never files from the ga
    - GitHub builds and publishes the page in about a minute.
    - The bot posts the update the next time it checks: within 10 minutes, while it's online.
 
+## Change the roadmap
+
+The map at the top is drawn from `roadmap.json`. Change a stop's `state` to `done`, `now`, `next` or `later` when it moves. The drawing has room for exactly seven stops; their places are in `lib/roadmap.mjs`. Discord doesn't get roadmap changes, so write an update if friends should notice.
+
 ## What stops a publish
 
 `npm test` and `npm run build` stop when:

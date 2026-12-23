@@ -1,0 +1,13 @@
+{
+  "title": "Where we're heading",
+  "intro": "No dates, just the order we're building things in.",
+  "stops": [
+    { "name": "The city", "state": "done", "text": "Walk, drive and shoot in a city with day, night and weather." },
+    { "name": "The first heist", "state": "now", "text": "A jewellery store you can rob quietly or loudly. It works, and now we play it and tune it." },
+    { "name": "Jobs and money", "state": "now", "text": "Buy a job from the fixer, get paid and spend it on gear. A home of your own comes later." },
+    { "name": "Play together", "state": "next", "text": "The same city and the same heist with up to three friends." },
+    { "name": "The getaway", "state": "later", "text": "A real car chase, with roadblocks and a second car waiting." },
+    { "name": "First test round", "state": "later", "text": "A whole evening's heist, from the first look at the place to the payout, ready for testers." },
+    { "name": "Our own city", "state": "later", "text": "A bigger city we build ourselves, with three areas joined by bridges." }
+  ]
+}

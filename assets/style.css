@@ -128,3 +128,120 @@ figcaption {
   color: var(--muted);
   font-size: 15px;
 }
+
+/* The roadmap: a drawn map with numbered stops, and the same stops as a list. */
+.roadmap {
+  padding: 32px 0 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.roadmap h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.roadmap .intro {
+  margin: 6px 0 18px;
+  color: var(--muted);
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.is-done { --state: #7df0b2; }
+.is-now { --state: var(--pink); }
+.is-next { --state: var(--cyan); }
+.is-later { --state: #b9b0ea; }
+
+.m-waves path { fill: none; stroke: #7d5fc4; stroke-width: 2; stroke-linecap: round; opacity: 0.6; }
+.m-shore path { fill: url(#m-land); }
+.m-coast path { fill: none; stroke: #ff9f68; stroke-width: 4; stroke-linejoin: round; }
+.m-bridge path { fill: none; stroke: #8a74cf; stroke-width: 13; }
+.m-bridge .m-rail { stroke: #cbbcff; stroke-width: 2; }
+.m-street path { fill: none; stroke: #241852; stroke-width: 9; stroke-linecap: round; }
+.m-wall { fill: #1d1547; }
+.m-side { fill: #150f36; }
+.m-roof { fill: #6c52b4; }
+.m-lit { fill: #ffce7a; }
+.m-dream { opacity: 0.55; }
+.m-trunk { fill: none; stroke: #c98a6a; stroke-width: 3; }
+.m-leaf { fill: #2fae8f; }
+.m-boat path { fill: #f3eaff; }
+.m-compass circle { fill: #150f36; stroke: #b9b0ea; stroke-width: 2; }
+.m-compass path { fill: var(--pink); }
+.m-road { fill: none; stroke: var(--state); stroke-width: 6; stroke-linecap: round; }
+.m-road.is-next, .m-road.is-later { stroke-dasharray: 2 13; }
+.m-pin circle { fill: #150f36; stroke: var(--state); stroke-width: 5; }
+.m-pin .m-pulse { fill: none; stroke-width: 3; transform-origin: center; transform-box: fill-box; animation: pulse 2.4s ease-out infinite; }
+.m-check { fill: none; stroke: var(--state); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.map text { fill: #fff; font-size: 23px; font-weight: 800; text-anchor: middle; }
+.map .m-name { font-size: 17px; font-weight: 700; paint-order: stroke; stroke: #150f36; stroke-width: 5; stroke-linejoin: round; }
+.map .m-compass text { font-size: 13px; }
+
+@keyframes pulse {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-pin .m-pulse { animation: none; opacity: 0; }
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px 28px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops li {
+  display: flex;
+  gap: 12px;
+}
+
+.stop {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--state);
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 26px;
+  text-align: center;
+}
+
+.stops h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 30px;
+}
+
+.state {
+  margin-left: 6px;
+  color: var(--state);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stops p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* On a phone the names on the drawing would be too small to read; the list has them. */
+@media (max-width: 600px) {
+  .m-name { display: none; }
+  .map text { font-size: 27px; }
+}

@@ -6,6 +6,7 @@ import { ContentError, loadContent } from './lib/content.mjs';
 import { toFeed } from './lib/feed.mjs';
 import { GuardError, guardFolder } from './lib/guard.mjs';
 import { renderPage } from './lib/render.mjs';
+import { loadRoadmap } from './lib/roadmap.mjs';
 
 const toolRoot = dirname(fileURLToPath(import.meta.url));
 
@@ -37,10 +38,11 @@ export async function build(root, outDir) {
   await guardFolder(root);
   const content = await loadContent(root);
   await checkPictures(root, content);
+  const roadmap = await loadRoadmap(root);
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
-  await writeFile(join(outDir, 'index.html'), renderPage(content));
+  await writeFile(join(outDir, 'index.html'), renderPage(content, roadmap));
   await writeFile(join(outDir, 'updates.json'), `${JSON.stringify(toFeed(content.site, content.updates), null, 2)}\n`);
   await cp(join(root, 'pictures'), join(outDir, 'pictures'), { recursive: true });
   await cp(join(toolRoot, 'assets'), join(outDir, 'assets'), { recursive: true });
