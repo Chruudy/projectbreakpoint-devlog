@@ -8,6 +8,8 @@
   --orange: #ff9f68;
   --cyan: #45e3ff;
   color-scheme: dark;
+  /* Tall narrow letters like the game's. Only fonts that phones and computers already have: this repo holds no font files. */
+  --tall: Impact, Haettenschweiler, "Avenir Next Condensed", "HelveticaNeue-CondensedBold", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
 }
 
 *,
@@ -23,6 +25,7 @@ body {
   color: var(--text);
   font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 img {
@@ -41,27 +44,68 @@ a:focus-visible {
   border-radius: 4px;
 }
 
+/* As wide as the window, though the page itself is narrow. */
 .top {
-  padding: 56px 0 8px;
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  background: linear-gradient(#1b0d47, #7a2270 55%, #f06a6a 88%);
 }
+
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.s-bands { fill: #c04a70; }
+/* On a phone it sets lower, so it is not behind the words. */
+@media (max-width: 600px) { .s-sun { transform-origin: 820px 360px; transform: translateX(-60px) scale(0.6); } }
+
+.title {
+  position: relative;
+  width: min(100% - 40px, 760px);
+  margin: 0 auto;
+  padding: clamp(56px, 9vw, 96px) 0 clamp(150px, 20vw, 190px);
+}
+
+.top .kicker { color: #ffd36e; }
+.top .tagline { color: #fff; text-shadow: 0 1px 8px #2b0f45; }
+
+.side {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  padding: 36px 0 4px;
+}
+
+.side h2 { margin: 0; font: 400 30px/1.1 var(--tall); }
+.side p { margin: 6px 0 0; color: var(--muted); }
+.tape { flex: none; width: 150px; transform: rotate(-4deg); }
+.tape text { font-family: var(--tall); }
+.t-spin { transform-box: fill-box; transform-origin: center; animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .t-spin { animation: none; } }
+
+.track { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; }
+.track b { color: var(--pink); font: 400 34px/1 var(--tall); text-shadow: 0 0 18px color-mix(in srgb, var(--pink) 70%, transparent); }
+.track span { padding: 3px 10px; border: 1px solid var(--cyan); border-radius: 4px; color: var(--cyan); font-size: 14px; font-weight: 700; box-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 35%, transparent); }
 
 .kicker,
 time {
   display: block;
   margin: 0 0 8px;
   color: var(--orange);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(36px, 7vw, 56px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-shadow: 0 0 32px color-mix(in srgb, var(--pink) 45%, transparent);
+  font: 400 clamp(44px, 10vw, 84px)/1 var(--tall);
+  text-shadow: 0 0 6px var(--pink), 0 0 34px var(--pink);
 }
 
 .tagline {
@@ -78,9 +122,8 @@ h1 {
 
 .update h2 {
   margin: 0 0 10px;
-  font-size: 26px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font: 400 30px/1.15 var(--tall);
+  letter-spacing: 0.01em;
 }
 
 .update h2 a {
@@ -137,9 +180,8 @@ figcaption {
 
 .roadmap h2 {
   margin: 0;
-  font-size: 26px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font: 400 30px/1.15 var(--tall);
+  letter-spacing: 0.01em;
 }
 
 .roadmap .intro {
@@ -248,7 +290,7 @@ figcaption {
 
 /* The tester form, shown once site.json says where it sends. */
 .signup { padding: 32px 0 40px; border-bottom: 1px solid var(--line); }
-.signup h2 { margin: 0; font-size: 26px; }
+.signup h2 { margin: 0; font: 400 30px/1.15 var(--tall); }
 .signup p { margin: 6px 0 18px; color: var(--muted); }
 .signup .small { margin: 14px 0 0; font-size: 14px; }
 .signup form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; }

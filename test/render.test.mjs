@@ -27,6 +27,12 @@ describe('renderPage', () => {
     assert.ok(html.indexOf('id="2026-12-21-b"') < html.indexOf('id="2026-12-20-a"'));
   });
 
+  it('numbers the updates like songs, and only the newest is playing', () => {
+    assert.ok(html.indexOf('<b>2</b>') < html.indexOf('Now playing'));
+    assert.ok(html.indexOf('Now playing') < html.indexOf('<b>1</b>'));
+    assert.equal(html.split('Now playing').length, 2);
+  });
+
   it('renders the text as markdown and escapes names and captions', () => {
     assert.match(html, /Second <strong>thing<\/strong>\./);
     assert.match(html, /Fixture &lt;game&gt;/);
