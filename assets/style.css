@@ -71,6 +71,7 @@ a:focus-visible {
   padding: clamp(56px, 9vw, 96px) 0 clamp(150px, 20vw, 190px);
 }
 
+.logo { display: block; width: clamp(84px, 11vw, 124px); height: auto; margin: 0 0 14px; filter: drop-shadow(0 0 14px rgba(255, 62, 150, 0.55)); }
 .top .kicker { color: #ffd36e; }
 .top .tagline { color: #fff; text-shadow: 0 1px 8px #2b0f45; }
 
@@ -315,6 +316,12 @@ figcaption {
 .live .title { padding: clamp(20px, 3vw, 32px) 0 clamp(56px, 6vw, 70px); }
 .live h1 { font-size: clamp(42px, 6vw, 66px); }
 .live .top .kicker { display: none; }
+.logo .reel { transform-box: fill-box; transform-origin: center; animation: reel 9s linear infinite; }
+@keyframes reel { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .logo .reel { animation: none; } }
+.live .logo { position: absolute; right: 0; top: clamp(20px, 3vw, 32px); margin: 0; }
+/* On a phone the name needs the whole width, so it hangs beside the buttons instead. */
+@media (max-width: 560px) { .live .logo { top: 150px; width: 96px; } }
 .live main > section { display: none; border: 0; padding: 22px 0 0; }
 .live main > .open { display: block; }
 .live .update { display: none; padding: 16px 0 0; border: 0; scroll-margin-top: 120px; }
