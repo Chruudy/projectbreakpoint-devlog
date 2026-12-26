@@ -8,6 +8,6 @@
     { "name": "Play together", "state": "next", "text": "The same city and the same heist with up to three friends." },
     { "name": "The getaway", "state": "later", "text": "A real car chase, with roadblocks and a second car waiting." },
     { "name": "First test round", "state": "later", "text": "A whole evening's heist, from the first look at the place to the payout, ready for testers." },
-    { "name": "Our own city", "state": "later", "text": "A bigger city we build ourselves, with three areas joined by bridges." }
+    { "name": "Our own city", "state": "now", "text": "A bigger city round a bay, built by us. The roads are in, real buildings come next." }
   ]
 }
