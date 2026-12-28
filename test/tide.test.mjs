@@ -23,3 +23,10 @@ it('keeps a single receiver, persistent topics and the full no-script list', () 
   assert.equal(html.match(/id="noise"/g).length, 1);
   assert.equal(html.match(/class="update"/g).length, 2);
 });
+
+it('versions the radio script and styles so cached files follow each build', () => {
+  const html = renderPage({ site, updates: [entry()] });
+  for (const file of ['radio.js', 'style.css']) {
+    assert.match(html.split(`assets/${file}`)[1], /^\?v=[a-f0-9]{12}"/);
+  }
+});

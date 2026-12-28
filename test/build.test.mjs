@@ -110,7 +110,7 @@ describe('build of the real devlog', () => {
         if (!html.includes(`id="${link.slice(1)}"`)) broken.push(link);
         continue;
       }
-      if (!(await exists(join(out, link)))) broken.push(link);
+      if (!(await exists(join(out, link.split('?')[0])))) broken.push(link);
     }
     assert.deepEqual(broken, []);
   });
