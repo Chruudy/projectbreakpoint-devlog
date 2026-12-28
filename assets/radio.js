@@ -1,253 +1,405 @@
-// @ts-check
-// Turns the long list of updates into a radio: every update is a station on the dial, with static in between.
-// Without this file the page is still whole, just long.
+// The static articles remain the source of truth, including direct links from Discord.
 (() => {
+  const $ = (id) => document.getElementById(id);
+  const all = (selector) => [...document.querySelectorAll(selector)];
   const root = document.documentElement;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const all = (/** @type {string} */ query, /** @type {ParentNode} */ from = document) => /** @type {HTMLElement[]} */ ([...from.querySelectorAll(query)]);
-  /**
-   * @param {string} tag
-   * @param {Record<string, string>} [attributes]
-   * @param {(Node | string)[]} children
-   */
-  const make = (tag, attributes = {}, ...children) => {
-    const element = document.createElement(tag);
-    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-    element.append(...children);
-    return element;
-  };
-
-  const radio = document.getElementById('updates');
-  // Oldest first, so the dial runs from left to right like time does.
-  const songs = all('.update').reverse();
-  if (!radio || songs.length === 0) {
+  const posts = all('.update')
+    .reverse()
+    .map((entry, i) => ({
+      id: entry.id,
+      n: i + 1,
+      title: entry.querySelector('h2').textContent,
+      topic: entry.dataset.topic,
+      date: entry.dataset.date,
+      displayDate: entry.querySelector('time').textContent,
+      body: entry.querySelector('.text'),
+      shots: [...entry.querySelectorAll('img')].map((img) => ({ src: img.getAttribute('src'), caption: img.alt })),
+    }));
+  if (!posts.length) {
     root.classList.remove('live');
     return;
   }
 
-  // --- Rooms: the updates, the plan and the tester form. One is open at a time.
-  const doors = /** @type {HTMLAnchorElement[]} */ (all('.rooms a'));
-  const openRoom = (/** @type {string} */ id) => {
-    for (const door of doors) {
-      const isOpen = door.hash === `#${id}`;
-      door.classList.toggle('on', isOpen);
-      if (isOpen) door.setAttribute('aria-current', 'true');
-      else door.removeAttribute('aria-current');
-      document.getElementById(door.hash.slice(1))?.classList.toggle('open', isOpen);
+  let heard;
+  try {
+    heard = new Set(JSON.parse(localStorage.getItem('heard')) ?? posts.map((p) => p.id));
+  } catch {
+    heard = new Set(posts.map((p) => p.id));
+  }
+  const updatesLink = document.querySelector('.rooms a[href="#updates"]');
+  let unread = posts.filter((p) => !heard.has(p.id)).length;
+  function remember(p) {
+    if (!heard.has(p.id)) {
+      heard.add(p.id);
+      unread--;
     }
-    if (id !== 'updates') stop();
-  };
-
-  // --- What this visitor has heard before, so new songs can glow. Only ever kept in their own browser.
-  const readHeard = () => {
-    try {
-      return new Set(/** @type {string[]} */ (JSON.parse(localStorage.getItem('heard') ?? 'null') ?? songs.map((s) => s.id)));
-    } catch {
-      return new Set(songs.map((s) => s.id));
-    }
-  };
-  const heard = readHeard();
-  const hear = (/** @type {string} */ id) => {
-    heard.add(id);
+    updatesLink.textContent = unread ? 'Updates (' + unread + ' new)' : 'Updates';
     try {
       localStorage.setItem('heard', JSON.stringify([...heard]));
-    } catch {
-      // A browser that keeps nothing simply never shows what is new.
-    }
-  };
-
-  // --- The dial
-  const last = songs.length - 1;
-  const at = (/** @type {number} */ i) => (last === 0 ? 50 : (i / last) * 100);
-  const ticks = songs.map((song, i) => make('i', { style: `left:${at(i)}%`, ...(heard.has(song.id) ? {} : { class: 'new' }) }));
-  // A day is only written where there is room for it on a phone.
-  let written = -100;
-  const days = songs.flatMap((song, i) => {
-    const day = song.querySelector('time')?.getAttribute('datetime') ?? '';
-    const before = songs[i - 1]?.querySelector('time')?.getAttribute('datetime');
-    if (day === before || at(i) - written < 9) return [];
-    written = at(i);
-    return [make('span', { style: `left:${at(i)}%` }, String(Number(day.slice(8))))];
-  });
-  const needle = /** @type {HTMLInputElement} */ (make('input', { type: 'range', min: '0', max: String(last), step: '0.01', 'aria-label': 'Tune to an update' }));
-  const older = make('button', { class: 'step', type: 'button', 'aria-label': 'Older update' }, '\u2039');
-  const newer = make('button', { class: 'step', type: 'button', 'aria-label': 'Newer update' }, '\u203a');
-  const dial = make('div', { class: 'dial' }, older, make('div', { class: 'band' }, make('div', { class: 'ticks', 'aria-hidden': 'true' }, ...ticks, ...days), needle), newer);
-
-  // --- The screen: one picture at a time, or the title in neon for a song without pictures.
-  const noise = /** @type {HTMLCanvasElement} */ (make('canvas', { class: 'noise', width: '160', height: '90', 'aria-hidden': 'true' }));
-  const paint = noise.getContext('2d');
-  const screens = songs.map((song) => {
-    let screen = song.querySelector('.shots');
-    if (!screen) {
-      screen = make('div', { class: 'shots card', 'aria-hidden': 'true' }, make('b', {}, song.querySelector('h2')?.textContent ?? ''));
-      song.append(screen);
-    }
-    const shots = all('figure', screen);
-    if (shots.length > 1) {
-      const next = make('button', { class: 'next-shot', type: 'button' });
-      screen.append(next);
-      screen.addEventListener('click', () => {
-        stop();
-        show(song, (shots.findIndex((s) => s.classList.contains('on')) + 1) % shots.length);
-      });
-    }
-    return /** @type {HTMLElement} */ (screen);
-  });
-  const show = (/** @type {HTMLElement} */ song, /** @type {number} */ which) => {
-    const shots = all('figure', song);
-    shots.forEach((shot, i) => shot.classList.toggle('on', i === which));
-    const next = song.querySelector('.next-shot');
-    if (next) next.textContent = `${which + 1} of ${shots.length}`;
-  };
-
-  // Fades by the clock, so a slow or hidden page can't leave the static standing.
-  let fuzz = 0;
-  let fadesFrom = Infinity;
-  let drawing = false;
-  let clearing = 0;
-  const drawFuzz = () => {
-    const left = fuzz * Math.exp(-Math.max(0, performance.now() - fadesFrom) / 130);
-    noise.style.opacity = String(left);
-    if (left <= 0.02 || !paint) {
-      noise.style.opacity = '0';
-      drawing = false;
-      return;
-    }
-    const picture = paint.createImageData(160, 90);
-    for (let i = 0; i < picture.data.length; i += 4) {
-      const grey = Math.random() * 235;
-      picture.data.set([grey, grey * 0.86, Math.min(255, grey * 1.15), 255], i);
-    }
-    paint.putImageData(picture, 0, 0);
-    requestAnimationFrame(drawFuzz);
-  };
-  const crackle = (/** @type {number} */ strength, /** @type {boolean} */ fading) => {
-    if (calm) return;
-    [fuzz, fadesFrom] = [strength, fading ? performance.now() : Infinity];
-    clearTimeout(clearing);
-    if (fading) clearing = window.setTimeout(() => (noise.style.opacity = '0'), 700);
-    if (!drawing) {
-      drawing = true;
-      requestAnimationFrame(drawFuzz);
-    }
-  };
-
-  // --- Tuning
-  let current = -1;
-  const put = (/** @type {number} */ i) => {
-    if (i === current) return;
-    current = i;
-    songs.forEach((song, n) => song.classList.toggle('on', n === i));
-    ticks.forEach((tick, n) => tick.classList.toggle('on', n === i));
-    show(songs[i], 0);
-    screens[i].append(noise);
-    needle.setAttribute('aria-valuetext', songs[i].querySelector('h2')?.textContent ?? '');
-    /** @type {HTMLButtonElement} */ (older).disabled = i === 0;
-    /** @type {HTMLButtonElement} */ (newer).disabled = i === last;
-  };
-  const settle = (/** @type {number} */ i, writesAddress = true) => {
-    const wanted = Math.max(0, Math.min(last, i));
-    const isNew = wanted !== current;
-    put(wanted);
-    needle.value = String(wanted);
-    crackle(isNew ? 1 : fuzz, true);
-    hear(songs[wanted].id);
-    ticks[wanted].classList.remove('new');
-    if (writesAddress) history.replaceState(null, '', `#${songs[wanted].id}`);
-  };
-  needle.addEventListener('input', () => {
-    stop();
-    const value = Number(needle.value);
-    put(Math.round(value));
-    crackle(Math.abs(value - Math.round(value)) * 2, false);
-  });
-  needle.addEventListener('change', () => settle(Math.round(Number(needle.value))));
-  needle.addEventListener('keydown', (event) => {
-    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5, Home: -last, End: last }[event.key];
-    if (step === undefined) return;
-    event.preventDefault();
-    stop();
-    settle(current + step);
-  });
-  for (const [button, step] of /** @type {[HTMLElement, number][]} */ ([[older, -1], [newer, 1]])) {
-    button.addEventListener('click', () => {
-      stop();
-      settle(current + step);
-    });
+    } catch {}
   }
 
-  // --- The tape plays everything from the first song on.
-  let timer = 0;
-  const side = radio.querySelector('.side');
-  const tape = side?.querySelector('.tape');
-  const label = make('span', {}, 'Play from the start');
-  const play = make('button', { class: 'play', type: 'button' }, ...(tape ? [tape] : []), label);
+  // The screen owns one short-lived noise loop, even when the dial is dragged rapidly.
+  const noise = $('noise'),
+    ctx = noise.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const frame = ctx?.createImageData(noise.width, noise.height);
+  let animation;
+  function staticBurst() {
+    cancelAnimationFrame(animation);
+    noise.style.opacity = '0';
+    if (calm.matches || !frame) return;
+    const begin = performance.now();
+    function draw() {
+      const elapsed = Math.max(0, performance.now() - begin);
+      if (elapsed >= 370 || calm.matches) {
+        noise.style.opacity = '0';
+        return;
+      }
+      for (let y = 0; y < noise.height; y++) {
+        const bar = (y + Math.floor(elapsed / 4)) % 46 < 3 ? 34 : 0;
+        for (let x = 0; x < noise.width; x++) {
+          const k = (y * noise.width + x) * 4;
+          const v = Math.random() * 235 + bar;
+          frame.data[k] = v;
+          frame.data[k + 1] = v * 0.9;
+          frame.data[k + 2] = v * 1.08;
+          frame.data[k + 3] = 255;
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+      noise.style.opacity = String(0.94 * (1 - elapsed / 370) ** 2);
+      animation = requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  let mode = 'All',
+    items = posts,
+    idx = posts.length - 1,
+    shot = 0,
+    timer = null,
+    active = null;
   function stop() {
     clearTimeout(timer);
+    timer = null;
     root.classList.remove('playing');
-    label.textContent = 'Play from the start';
+    $('playtext').textContent = 'Play last ' + Math.min(5, items.length);
   }
-  const playOn = (/** @type {number} */ i, /** @type {number} */ shot) => {
-    if (shot === 0) settle(i);
-    else show(songs[i], shot);
-    const shots = Math.max(1, all('figure', songs[i]).length);
-    timer = window.setTimeout(() => {
-      if (shot + 1 < shots) playOn(i, shot + 1);
-      else if (i < last) playOn(i + 1, 0);
-      else stop();
-    }, Math.max(4000, 8000 / shots));
-  };
-  play.addEventListener('click', () => {
-    if (root.classList.contains('playing')) {
-      stop();
-      return;
+  function change(m, p) {
+    const changed = mode !== m;
+    mode = m;
+    items = m === 'All' ? posts : posts.filter((x) => x.topic === m);
+    stop();
+    openPost(p ? items.indexOf(p) : items.length - 1, changed);
+  }
+  for (const t of ['All', 'Driving', 'Heists', 'City', 'Heat', 'Crew & more']) {
+    if (t !== 'All' && !posts.some((x) => x.topic === t)) continue;
+    const b = document.createElement('button');
+    b.textContent = t;
+    b.onclick = () => change(t);
+    b.className = 'preset';
+    $('channels').insertBefore(b, $('all'));
+    $('filter').add(new Option(t === 'All' ? 'All topics' : t, t));
+  }
+
+  function displayShot() {
+    const p = items[idx],
+      s = p.shots[shot];
+    $('pic').hidden = $('expand').hidden = $('photo').disabled = !s;
+    $('fallback').textContent = s ? '' : p.title;
+    if (s) {
+      $('pic').src = s.src;
+      $('pic').alt = s.caption;
     }
+    $('nextPic').hidden = p.shots.length < 2;
+    $('nextPic').textContent = shot + 1 + ' / ' + p.shots.length + ' ›';
+  }
+  function num(n) {
+    return String(n).padStart(3, '0');
+  }
+
+  // Only mount the nearby presets, and never measure the text to size the tuner.
+  function dial() {
+    const d = $('ticks'),
+      w = $('band').clientWidth;
+    if (!w) return;
+    let size = Math.max(3, Math.min(15, Math.floor(w / 44)));
+    if (!(size % 2)) size--;
+    const start = Math.max(0, Math.min(items.length - size, idx - Math.floor(size / 2)));
+    const focused = d.contains(document.activeElement);
+    d.replaceChildren();
+    items.slice(start, start + size).forEach((p, i) => {
+      const b = document.createElement('button');
+      b.textContent = num(p.n);
+      b.title = p.title;
+      b.setAttribute('aria-label', 'Update ' + p.n + ' ' + p.title);
+      if (idx === start + i) {
+        b.className = 'active';
+        b.setAttribute('aria-current', 'true');
+      } else if (!heard.has(p.id)) b.classList.add('new');
+      b.onclick = () => {
+        stop();
+        openPost(start + i);
+      };
+      d.append(b);
+    });
+    if (focused) d.querySelector('.active')?.focus({ preventScroll: true });
+  }
+
+  function openPost(i, channelChanged = false) {
+    idx = Math.min(items.length - 1, Math.max(i, 0));
+    const p = items[idx];
+    const tune = active && (p !== active || channelChanged);
+    active = p;
+    shot = 0;
+    all('.preset').forEach((b) => b.setAttribute('aria-pressed', b.textContent === mode));
+    $('title').textContent = p.title;
+    $('meta').textContent = p.displayDate + ' · Update ' + num(p.n);
+    $('topic').textContent = p.topic + ' / ' + (p === posts.at(-1) ? 'Latest' : 'Devlog');
+    $('story').replaceChildren(...p.body.cloneNode(true).childNodes);
+    $('share').textContent = 'Copy update link';
+    $('details').scrollTop = 0;
+    $('label').textContent = mode === 'All' ? 'All updates' : mode;
+    $('readout').textContent = idx + 1 + ' of ' + items.length;
+    $('older').disabled = idx === 0;
+    $('newer').disabled = idx === items.length - 1;
+    displayShot();
+    dial();
+    if (tune) staticBurst();
+    if (!swiped) {
+      remember(p);
+      history.replaceState(null, '', '#' + p.id);
+    }
+  }
+
+  $('older').onclick = () => {
+    stop();
+    openPost(idx - 1);
+  };
+  $('newer').onclick = () => {
+    stop();
+    openPost(idx + 1);
+  };
+  $('latest').onclick = () => change('All');
+  $('nextPic').onclick = () => {
+    stop();
+    shot = (shot + 1) % items[idx].shots.length;
+    displayShot();
+  };
+  $('photo').onclick = () => {
+    stop();
+    $('large').src = $('pic').src;
+    $('large').alt = $('caption').textContent = $('pic').alt;
+    $('gallery').showModal();
+  };
+  $('share').onclick = async () => {
+    stop();
+    const url = new URL($('updates').dataset.base);
+    url.hash = active.id;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      $('share').textContent = 'Link copied';
+    } catch {
+      window.prompt('Copy update link', url.href);
+    }
+  };
+  for (const button of all('[data-close]')) button.onclick = () => button.closest('dialog').close();
+  function startTape(from) {
+    stop();
     root.classList.add('playing');
-    label.textContent = 'Stop';
-    playOn(0, 0);
+    $('playtext').textContent = 'Stop playback';
+    function advance() {
+      if (shot + 1 < items[idx].shots.length) {
+        shot++;
+        displayShot();
+      } else if (idx < items.length - 1) openPost(idx + 1);
+      else {
+        stop();
+        return;
+      }
+      schedule();
+    }
+    function schedule() {
+      timer = setTimeout(advance, Math.max(4500, 9000 / Math.max(1, items[idx].shots.length)));
+    }
+    openPost(from);
+    schedule();
+  }
+  $('play').onclick = () => (timer ? stop() : startTape(Math.max(0, items.length - 5)));
+  $('playAll').onclick = () => {
+    $('archive').close();
+    change('All', posts[0]);
+    startTape(0);
+  };
+  function search() {
+    const q = $('q').value.trim().toLowerCase(),
+      t = $('filter').value;
+    const match = posts
+      .filter(
+        (x) =>
+          (t === 'All' || x.topic === t) &&
+          [x.title, x.body.textContent, x.displayDate, x.topic, x.date, num(x.n)]
+            .join(' ')
+            .toLowerCase()
+            .includes(q),
+      )
+      .reverse();
+    const list = $('results');
+    list.replaceChildren();
+    let day = '';
+    for (const x of match) {
+      if (x.displayDate !== day) {
+        const h = document.createElement('div');
+        h.className = 'day lab';
+        h.textContent = day = x.displayDate;
+        list.append(h);
+      }
+      let b = document.createElement('button');
+      b.innerHTML = '<b></b><span></span><i>›</i>';
+      b.querySelector('b').textContent = num(x.n);
+      b.querySelector('span').textContent = x.title;
+      let s = document.createElement('small');
+      s.textContent = (heard.has(x.id) ? '' : 'NEW · ') + x.topic + ' · ' + x.date.slice(11, 16);
+      b.querySelector('span').append(s);
+      b.onclick = () => {
+        $('archive').close();
+        change(t, x);
+        window.scrollTo(0, 0);
+      };
+      list.append(b);
+    }
+    list.scrollTop = 0;
+    if (!match.length) list.textContent = 'No matching updates. Try another topic or word.';
+  }
+  function archive() {
+    stop();
+    $('filter').value = 'All';
+    $('q').value = '';
+    search();
+    $('archive').showModal();
+    $('q').focus();
+  }
+  $('q').oninput = $('filter').onchange = search;
+  $('all').onclick = archive;
+  addEventListener('keydown', (e) => {
+    if (
+      !$('updates').classList.contains('open') ||
+      document.querySelector('dialog[open]') ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
+    if (e.key === 'a') archive();
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key) && !e.target.closest('.tune')) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      stop();
+      openPost(
+        {
+          ArrowLeft: idx - 1,
+          ArrowRight: idx + 1,
+          ArrowUp: idx + 1,
+          ArrowDown: idx - 1,
+          PageUp: idx + 5,
+          PageDown: idx - 5,
+          Home: 0,
+          End: items.length - 1,
+        }[e.key],
+      );
+    }
   });
 
-  side?.replaceWith(dial);
-  radio.append(play);
-
+  // Tuning previews change instantly. Only the final choice is marked as read.
+  let drag = null,
+    swiped = false;
+  const band = $('band');
+  band.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    drag = { x: e.clientX, i: idx, id: e.pointerId };
+  });
+  band.addEventListener('pointermove', (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    let dx = e.clientX - drag.x;
+    if (!swiped && Math.abs(dx) > 9) {
+      swiped = true;
+      stop();
+      band.setPointerCapture(e.pointerId);
+    }
+    if (!swiped) return;
+    const i = Math.min(
+      items.length - 1,
+      Math.max(0, drag.i + Math.round(dx / Math.max(28, band.clientWidth / $('ticks').children.length))),
+    );
+    if (i !== idx) openPost(i);
+  });
+  function release(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    drag = null;
+    if (swiped) {
+      swiped = false;
+      remember(active);
+      history.replaceState(null, '', '#' + active.id);
+    }
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(event, release);
+  addEventListener('resize', dial);
   // --- The plan: click a stop on the map, or its number, to read about it.
   const stops = all('.stops li');
-  const pins = /** @type {Element[]} */ ([...document.querySelectorAll('.m-pin')]);
+  const pins = all('.m-pin');
   if (stops.length > 0) {
-    const numbers = stops.map((item, i) => make('button', { type: 'button', class: `stop ${item.className}`, 'aria-label': item.querySelector('h3')?.textContent ?? '' }, String(i + 1)));
+    const numbers = stops.map((item, i) =>
+      Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: 'stop ' + item.className,
+        ariaLabel: item.querySelector('h3')?.textContent,
+        textContent: String(i + 1),
+      }),
+    );
     const pick = (/** @type {number} */ i) => {
       for (const group of [stops, pins, numbers]) group.forEach((e, n) => e.classList.toggle('on', n === i));
       numbers.forEach((n, k) => n.setAttribute('aria-pressed', String(k === i)));
     };
     [pins, numbers].forEach((group) => group.forEach((e, i) => e.addEventListener('click', () => pick(i))));
-    document.querySelector('.stops')?.before(make('div', { class: 'numbers' }, ...numbers));
-    pick(Math.max(0, stops.findIndex((s) => s.classList.contains('is-now'))));
+    const bar = document.createElement('div');
+    bar.className = 'numbers';
+    bar.append(...numbers);
+    document.querySelector('.stops').before(bar);
+    pick(
+      Math.max(
+        0,
+        stops.findIndex((s) => s.classList.contains('is-now')),
+      ),
+    );
   }
 
-  // --- Addresses: Discord links straight to one update.
-  const follow = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const song = songs.findIndex((s) => s.id === id);
-    if (song < 0 && doors.some((d) => d.hash === `#${id}`)) {
-      openRoom(id);
-      if (id === 'updates') settle(last, false);
-      return;
+  // Keep the same deep links used in Discord, with a readable fallback when scripts are off.
+  const doors = all('.rooms a');
+  function follow() {
+    const id = location.hash.slice(1);
+    const room = doors.some((d) => d.hash === '#' + id) ? id : 'updates';
+    stop();
+    for (const door of doors) {
+      const on = door.hash === '#' + room;
+      $(door.hash.slice(1)).classList.toggle('open', on);
+      if (on) door.setAttribute('aria-current', 'page');
+      else door.removeAttribute('aria-current');
     }
-    openRoom('updates');
-    settle(song < 0 ? last : song, false);
-  };
-  for (const door of doors) {
-    door.addEventListener('click', (event) => {
-      event.preventDefault();
-      openRoom(door.hash.slice(1));
-      history.replaceState(null, '', door.hash);
-    });
+    if (room === 'updates')
+      change(
+        'All',
+        posts.find((p) => p.id === id),
+      );
   }
+  for (const door of doors)
+    door.onclick = (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.pushState(null, '', door.hash);
+      follow();
+      window.scrollTo(0, 0);
+    };
   addEventListener('hashchange', follow);
-
-  const news = songs.filter((s) => !heard.has(s.id)).length;
   follow();
-  if (news > 0) doors.find((d) => d.hash === '#updates')?.append(make('span', { class: 'badge' }, `${news} new`));
-  for (const song of songs) if (heard.has(song.id)) hear(song.id);
 })();

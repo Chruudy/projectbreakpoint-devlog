@@ -1,6 +1,6 @@
 # ProjectBreakpoint devlog
 
-One page with short updates on the game. `assets/radio.js` turns it into a radio: every update is a station on the dial, and the plan and the tester form open from the buttons on top. Without scripts it is a plain list, newest first.
+One page with short updates on the game. `assets/radio.js` turns it into a radio: the dial shows a moving window of nearby updates. Presets filter the broadcasts. The archive searches titles, text and dates. Without scripts it is a plain list, newest first.
 It's published at <https://chruudy.github.io/projectbreakpoint-devlog/> on every push to `main`.
 The Discord bot reads `updates.json` from the site and posts each new update.
 
@@ -20,6 +20,7 @@ This repo is public. It holds text and screenshots only, never files from the ga
    ---
    title: Get in and drive
    date: 2026-12-20 19:43
+   topic: Driving
    pictures:
      - sedan-downtown.jpg | A sedan downtown
      - burnout.jpg | Gas and brake together
@@ -27,6 +28,7 @@ This repo is public. It holds text and screenshots only, never files from the ga
    Two or three sentences in plain words: what you can do now that you couldn't before.
    ```
 
+   - Optional topic presets are `Driving`, `Heists`, `City`, `Heat` and `Crew & more`. New posts default to the last one. Topics stay out of the Discord feed.
    - The file name starts with the date. The time in `date` orders two updates on the same day.
    - The first picture also goes to Discord.
    - The text goes to Discord as well, so links must be full `https://` addresses.
