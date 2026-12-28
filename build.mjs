@@ -39,6 +39,10 @@ export async function build(root, outDir) {
   const content = await loadContent(root);
   await checkPictures(root, content);
   const roadmap = await loadRoadmap(root);
+  const pictures = new Set(content.updates.flatMap(u => u.pictures.map(p => p.file)));
+  for (const place of roadmap?.places ?? []) {
+    if (!pictures.has(place.shot)) throw new ContentError(`roadmap.json: ${place.id} needs a picture from an update. Missing ${place.shot}.`);
+  }
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });

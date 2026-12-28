@@ -2,12 +2,179 @@
   "title": "Where we're heading",
   "intro": "No dates, just the order we're building things in.",
   "stops": [
-    { "name": "The city", "state": "done", "text": "Walk, drive and shoot in a city with day, night and weather." },
+    { "name": "The city", "state": "done", "text": "We got walking, driving, shooting and changing weather working in our first town, day and night." },
     { "name": "The first heist", "state": "now", "text": "A jewellery store you can rob quietly or loudly. It works, and now we play it and tune it." },
     { "name": "Jobs and money", "state": "now", "text": "Buy a job from the fixer, get paid and spend it on gear. A home of your own comes later." },
     { "name": "Play together", "state": "next", "text": "The same city and the same heist with up to three friends." },
     { "name": "The getaway", "state": "later", "text": "A real car chase, with roadblocks and a second car waiting." },
     { "name": "First test round", "state": "later", "text": "A whole evening's heist, from the first look at the place to the payout, ready for testers." },
-    { "name": "Our own city", "state": "now", "text": "A bigger city round a bay, built by us. The roads are in, real buildings come next." }
+    { "name": "Our own city", "state": "now", "text": "Port Swallow has roads, traffic and pedestrians. We’re replacing stand-in buildings, starting in Rough End." }
+  ],
+  "places": [
+    {
+      "id": "rough-end",
+      "name": "Rough End",
+      "x": 198,
+      "y": 548,
+      "icon": "home",
+      "state": "working",
+      "label": "west",
+      "shot": "people-slums.jpg",
+      "text": "Out in the river delta, neighbours already stop to talk on street corners. This is where we’re starting to swap the placeholder blocks for proper homes."
+    },
+    {
+      "id": "handy-works",
+      "name": "Handy Works",
+      "x": 245,
+      "y": 418,
+      "icon": "factory",
+      "state": "built",
+      "label": "west",
+      "shot": "container-yard.jpg",
+      "text": "The industrial streets run down to the canal. Take a car through the container yard by the harbour and see how long you can hold a slide."
+    },
+    {
+      "id": "seamans-rest",
+      "name": "Seaman’s Rest",
+      "x": 275,
+      "y": 608,
+      "icon": "anchor",
+      "state": "built",
+      "label": "west",
+      "shot": "harbour-cranes.jpg",
+      "text": "A cargo ship sits under the cranes, with stacks of containers along the quay. From the docks you can take a small boat out into the bay."
+    },
+    {
+      "id": "tuning-district",
+      "name": "Tuning district",
+      "x": 307,
+      "y": 533,
+      "icon": "tool",
+      "state": "proposed",
+      "label": "small",
+      "shot": "car-parts.jpg",
+      "text": "You can already trade grip for drift at the garage. We’re looking at putting the tuning shops between the docks and the strip. The pin is a possible site."
+    },
+    {
+      "id": "the-money-shot",
+      "name": "The Money Shot",
+      "x": 410,
+      "y": 559,
+      "icon": "glass",
+      "state": "built",
+      "label": "small",
+      "shot": "people-strip.jpg",
+      "text": "The neon strip runs along the bay. Walk it after dark and watch the crowds change as you head from the waterfront towards the offices."
+    },
+    {
+      "id": "the-shaft",
+      "name": "The Shaft",
+      "x": 440,
+      "y": 474,
+      "icon": "tower",
+      "state": "built",
+      "label": "east",
+      "shot": "downtown-hill.jpg",
+      "text": "The streets climb between the downtown towers. We’ve added traffic lights at the busy junctions, so watch for the queue just over the crest."
+    },
+    {
+      "id": "mile-high",
+      "name": "Mile High International",
+      "x": 408,
+      "y": 156,
+      "icon": "plane",
+      "state": "built",
+      "label": "north",
+      "shot": "our-own-city.jpg",
+      "text": "Look north of downtown for the airport island. Two roads connect the runways to the city, giving you a choice of routes back into town."
+    },
+    {
+      "id": "race-arena",
+      "name": "Race arena",
+      "x": 466,
+      "y": 249,
+      "icon": "flag",
+      "state": "proposed",
+      "label": "east",
+      "shot": "container-yard.jpg",
+      "text": "We’re testing drifts in the container yard. We want a track where you can run the same corners after each tune. One possible site is near the airport."
+    },
+    {
+      "id": "fort-discharge",
+      "name": "Fort Discharge",
+      "x": 973,
+      "y": 506,
+      "icon": "shield",
+      "state": "built",
+      "label": "south",
+      "shot": "our-own-city.jpg",
+      "text": "Follow the long road east and you’ll end up on the fort’s island. There’s just one road back. Keep that in mind when you pick a getaway car."
+    },
+    {
+      "id": "costa-lotta",
+      "name": "Costa Lotta",
+      "x": 645,
+      "y": 690,
+      "icon": "hill",
+      "state": "built",
+      "label": "east",
+      "shot": "coast-from-the-sea.jpg",
+      "text": "Five fishing villages cling to the cliffs beyond the ridge. Drive the winding coast road or take the footpath above the water to see where it goes next."
+    },
+    {
+      "id": "coast-tunnel",
+      "name": "Coast tunnel",
+      "x": 545,
+      "y": 774,
+      "icon": "tunnel",
+      "state": "built",
+      "label": "small",
+      "shot": "tunnel-light.jpg",
+      "text": "The tunnel cuts straight through the mountain. You come out high above the water, with a sharp left down towards the village."
+    },
+    {
+      "id": "porto-erecto",
+      "name": "Porto Erecto",
+      "x": 640,
+      "y": 810,
+      "icon": "house",
+      "state": "working",
+      "label": "east",
+      "shot": "stone-street.jpg",
+      "text": "The first stretch of the cliff villages has stone under the tyres, café tables and flower pots by the doors. There’s more waterfront to fill in."
+    },
+    {
+      "id": "menage-sur-mer",
+      "name": "Ménage-sur-Mer",
+      "x": 526,
+      "y": 909,
+      "icon": "wheel",
+      "state": "proposed",
+      "label": "east",
+      "shot": "cliff-coast-harbour.jpg",
+      "text": "A street circuit around a marina, south of the cliff villages. This district is still on paper. The photo shows the existing coast at Costa Lotta."
+    },
+    {
+      "id": "moist-point",
+      "name": "Moist Point",
+      "x": 445,
+      "y": 808,
+      "icon": "sun",
+      "state": "built",
+      "label": "west",
+      "shot": "people-strip.jpg",
+      "text": "Down on the beach, suits give way to swimwear. Take a car off the road here and you’ll feel the tyres lose grip as soon as they hit the sand."
+    },
+    {
+      "id": "soapdrop-rock",
+      "name": "Soapdrop Rock",
+      "x": 375,
+      "y": 646,
+      "icon": "lock",
+      "state": "built",
+      "label": "small",
+      "shot": "prison-and-bridge.jpg",
+      "text": "The red bridge crosses the bay but skips the prison. Take a boat past the cliffs at dusk and look for the lighthouse above the cells."
+    }
   ]
 }

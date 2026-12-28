@@ -187,12 +187,13 @@
     shot = (shot + 1) % items[idx].shots.length;
     displayShot();
   };
-  $('photo').onclick = () => {
+  function enlarge(image) {
     stop();
-    $('large').src = $('pic').src;
-    $('large').alt = $('caption').textContent = $('pic').alt;
+    $('large').src = image.src;
+    $('large').alt = $('caption').textContent = image.alt;
     $('gallery').showModal();
-  };
+  }
+  $('photo').onclick = () => enlarge($('pic'));
   $('share').onclick = async () => {
     stop();
     const url = new URL($('updates').dataset.base);
@@ -345,40 +346,200 @@
   }
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(event, release);
   addEventListener('resize', dial);
-  // --- The plan: click a stop on the map, or its number, to read about it.
-  const stops = all('.stops li');
-  const pins = all('.m-pin');
-  if (stops.length > 0) {
-    const numbers = stops.map((item, i) =>
-      Object.assign(document.createElement('button'), {
-        type: 'button',
-        className: 'stop ' + item.className,
-        ariaLabel: item.querySelector('h3')?.textContent,
-        textContent: String(i + 1),
-      }),
-    );
-    const pick = (/** @type {number} */ i) => {
-      for (const group of [stops, pins, numbers]) group.forEach((e, n) => e.classList.toggle('on', n === i));
-      numbers.forEach((n, k) => n.setAttribute('aria-pressed', String(k === i)));
+  function createCityMap() {
+    const map = $('city-map'),
+      view = map.querySelector('.viewport'),
+      drawing = view.querySelector('.drawing');
+    const pins = all('.pin'),
+      cards = all('.place'),
+      menu = $('locations');
+    let current = 0,
+      zoom = 1,
+      scale = 0,
+      x = 0,
+      y = 0;
+    const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const width = () => view.clientWidth,
+      height = () => view.clientHeight;
+    const fitScale = () => Math.min(width() / (width() >= 580 ? 1180 : 1110), height() / 960);
+    function draw() {
+      if (!width()) return;
+      scale = fitScale() * zoom;
+      const bound = (offset, size, extent) =>
+        clamp(offset, Math.min(size / 2 - extent / 2, size - extent - 42), Math.max(size / 2 - extent / 2, 42));
+      x = bound(x, width(), 1200 * scale);
+      y = bound(y, height(), 1000 * scale);
+      drawing.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+      drawing.style.setProperty('--counter', 1 / scale);
+      view.classList.toggle('compact', scale < 0.49 || (width() < 580 && zoom === 1));
+      drawing.classList.toggle('detail', scale > 1.25);
+      $('closer').disabled = zoom >= 5;
+      $('farther').disabled = zoom <= 1;
+    }
+    function fit() {
+      zoom = 1;
+      const s = fitScale();
+      x = width() / 2 - (s >= 0.49 ? 553 : 570) * s;
+      y = height() / 2 - 490 * s;
+      draw();
+    }
+    function magnify(factor, px = width() / 2, py = height() / 2) {
+      const next = clamp(zoom * factor, 1, 5);
+      if (next === 1) return fit();
+      x = px - ((px - x) * next) / zoom;
+      y = py - ((py - y) * next) / zoom;
+      zoom = next;
+      draw();
+    }
+    function reveal(pin) {
+      const px = pin.offsetLeft * scale,
+        py = pin.offsetTop * scale;
+      if (zoom > 1 && (x + px < 105 || x + px > width() - 125 || y + py < 65 || y + py > height() - 70)) {
+        x = width() / 2 - px;
+        y = height() / 2 - py;
+        draw();
+      }
+    }
+    function select(i) {
+      current = (i + pins.length) % pins.length;
+      pins.forEach((pin, k) => {
+        pin.setAttribute('aria-pressed', String(k === current));
+        cards[k].setAttribute('aria-hidden', String(k !== current));
+      });
+      menu.selectedIndex = current;
+      map.querySelector('.locator').textContent = menu.options[current].text;
+      $('location-count').textContent = String(current + 1).padStart(2, '0') + ' / ' + pins.length;
+      reveal(pins[current]);
+    }
+    function open(id) {
+      const plan = id === 'milestones';
+      map.hidden = plan;
+      $('plan').hidden = !plan;
+      $('show-city').setAttribute('aria-pressed', String(!plan));
+      $('show-plan').setAttribute('aria-pressed', String(plan));
+      if (plan) return;
+      const i = pins.findIndex((pin) => pin.dataset.place === id);
+      if (!id || !scale) fit();
+      select(i < 0 ? 0 : i);
+    }
+    function visit(i) {
+      select(i);
+      history.replaceState(null, '', '#roadmap/' + pins[current].dataset.place);
+    }
+    $('show-plan').onclick = () => {
+      if (map.hidden) return;
+      history.pushState(null, '', '#roadmap/milestones');
+      open('milestones');
     };
-    [pins, numbers].forEach((group) => group.forEach((e, i) => e.addEventListener('click', () => pick(i))));
-    const bar = document.createElement('div');
-    bar.className = 'numbers';
-    bar.append(...numbers);
-    document.querySelector('.stops').before(bar);
-    pick(
-      Math.max(
-        0,
-        stops.findIndex((s) => s.classList.contains('is-now')),
-      ),
+    $('show-city').onclick = () => {
+      if (!map.hidden) return;
+      const id = pins[current].dataset.place;
+      history.pushState(null, '', '#roadmap/' + id);
+      open(id);
+    };
+    menu.onchange = () => visit(menu.selectedIndex);
+    $('next-place').onclick = () => visit(current + 1);
+    $('prev-place').onclick = () => visit(current - 1);
+    pins.forEach((pin, i) => {
+      pin.onclick = () => visit(i);
+      pin.onfocus = () => {
+        if (pin.matches(':focus-visible')) reveal(pin);
+      };
+    });
+    for (const link of all('.city-photo'))
+      link.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        enlarge(link.querySelector('img'));
+      };
+    $('closer').onclick = () => magnify(1.5);
+    $('farther').onclick = () => magnify(1 / 1.5);
+    $('fit').onclick = fit;
+    view.onkeydown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      switch (e.key) {
+        case 'ArrowLeft':
+          x += 48;
+          break;
+        case 'ArrowRight':
+          x -= 48;
+          break;
+        case 'ArrowDown':
+          y -= 48;
+          break;
+        case 'ArrowUp':
+          y += 48;
+          break;
+        case '+':
+        case '=':
+          magnify(1.5);
+          break;
+        case '-':
+          magnify(1 / 1.5);
+          break;
+        case 'Home':
+          fit();
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+      draw();
+    };
+    // Keep a tap on a pin distinct from a pan starting on that same pin.
+    const pointers = new Map();
+    let moving = false;
+    view.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      if (!pointers.size) moving = false;
+      pointers.set(e.pointerId, e);
+      if (pointers.size === 2) {
+        moving = true;
+        for (const id of pointers.keys()) view.setPointerCapture(id);
+      }
+    };
+    view.onpointermove = (e) => {
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const dx = e.clientX - prev.clientX,
+        dy = e.clientY - prev.clientY;
+      if (!moving && Math.hypot(dx, dy) < 6) return;
+      moving = true;
+      view.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, e);
+      if (pointers.size === 2) {
+        const other = [...pointers.values()].find((p) => p !== e);
+        const distance = (p) => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY);
+        const rect = view.getBoundingClientRect();
+        magnify(distance(e) / Math.max(1, distance(prev)), other.clientX - rect.left, other.clientY - rect.top);
+      } else {
+        x += dx;
+        y += dy;
+        draw();
+      }
+    };
+    view.addEventListener(
+      'click',
+      (e) => {
+        if (moving && e.detail) e.stopPropagation();
+      },
+      true,
     );
+    view.onpointerup = view.onpointercancel = (e) => pointers.delete(e.pointerId);
+    const resize = new ResizeObserver(() => {
+      if (width()) fit();
+    });
+    resize.observe(view);
+    return { open };
   }
 
   // Keep the same deep links used in Discord, with a readable fallback when scripts are off.
+  const city = $('city-map') ? createCityMap() : null;
   const doors = all('.rooms a');
   function follow() {
     const id = location.hash.slice(1);
-    const room = doors.some((d) => d.hash === '#' + id) ? id : 'updates';
+    const section = id.startsWith('roadmap/') ? 'roadmap' : id;
+    const room = doors.some((d) => d.hash === '#' + section) ? section : 'updates';
     stop();
     for (const door of doors) {
       const on = door.hash === '#' + room;
@@ -386,6 +547,7 @@
       if (on) door.setAttribute('aria-current', 'page');
       else door.removeAttribute('aria-current');
     }
+    if (room === 'roadmap') city?.open(id.slice(8));
     if (room === 'updates')
       change(
         'All',
@@ -401,5 +563,13 @@
       window.scrollTo(0, 0);
     };
   addEventListener('hashchange', follow);
+  $('roadmap')?.addEventListener('click', (e) => {
+    const link = e.target.closest('.dispatch');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.pushState(null, '', link.hash);
+    follow();
+    window.scrollTo(0, 0);
+  });
   follow();
 })();

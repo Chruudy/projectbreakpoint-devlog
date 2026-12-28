@@ -49,7 +49,11 @@ This repo is public. It holds text and screenshots only, never files from the ga
 
 ## Change the roadmap
 
-The map at the top is drawn from `roadmap.json`. Change a stop's `state` to `done`, `now`, `next` or `later` when it moves. The drawing has room for exactly seven stops; their places are in `lib/roadmap.mjs`. Discord doesn't get roadmap changes, so write an update if friends should notice.
+Edit `roadmap.json`. The `stops` array holds the milestones in display order. Set each state to `done`, `now`, `next` or `later`. The milestones have their own link at `#roadmap/milestones`.
+
+Each item in `places` has a permanent `#roadmap/<id>` link. Use `built` for a location in the development build, `working` for active work, and `proposed` for a possible site. Set `shot` to a published picture filename to link the related update. Position the pin on the simplified 1200 × 1000 drawing in `lib/chart.mjs`, measured from the top left. Choose an icon from `lib/roadmap.mjs` and set the label to `east`, `west`, `north`, `south` or `small` (shown on zoom). Check the spacing on desktop and phone.
+
+Roadmap edits leave the Discord feed alone.
 
 ## What stops a publish
 

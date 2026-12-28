@@ -41,11 +41,21 @@ async function makeFixture() {
 }
 
 describe('build of a small devlog', () => {
+  it('rejects map shots missing from the update archive', async () => {
+    const root = await makeFixture();
+    try {
+      await writeFile(join(root, 'roadmap.json'), await readFile(join(repoRoot, 'roadmap.json')));
+      await assert.rejects(build(root, join(root, '_site')), /needs a picture from an update/);
+    } finally {
+      await rm(root, {recursive:true,force:true});
+    }
+  });
+
   it('writes the page, the feed, the pictures and the style', async () => {
     const root = await makeFixture();
     const out = join(root, '_site');
     await build(root, out);
-    assert.deepEqual((await walk(out)).sort(), ['.nojekyll', 'assets/radio.js', 'assets/style.css', 'index.html', 'pictures/shot.jpg', 'updates.json']);
+    assert.deepEqual((await walk(out)).sort(), ['.nojekyll', 'assets/map.css', 'assets/radio.js', 'assets/style.css', 'index.html', 'pictures/shot.jpg', 'updates.json']);
     await rm(root, { recursive: true, force: true });
   });
 
